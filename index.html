@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ada Pertanyaan Buat Azarine ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fef3c7 100%);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        @keyframes bounceSoft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-bounce-soft {
+            animation: bounceSoft 2.5s ease-in-out infinite;
+        }
+
+        #noBtn {
+            transition: left 0.18s ease-out, top 0.18s ease-out;
+        }
+
+        #yesBtn {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Canvas konfeti perayaan -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Kartu Utama -->
+    <main class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-rose-100 text-center relative z-10">
+
+        <!-- BAGIAN 1: PERTANYAAN & TOMBOL KABUR -->
+        <div id="questionView" class="space-y-6">
+            <div class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-600 text-xs font-bold px-3.5 py-1.5 rounded-full border border-rose-200">
+                <span>🚨</span>
+                <span>Misi Penting Sebelum 11 Des</span>
+            </div>
+
+            <!-- Ikon Utama Pengganti Foto -->
+            <div class="mx-auto w-24 h-24 rounded-3xl bg-gradient-to-tr from-rose-100 to-amber-100 flex items-center justify-center text-5xl shadow-inner animate-bounce-soft">
+                💌
+            </div>
+
+            <div class="space-y-2">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-stone-800 leading-snug">
+                    Azarine, besok jam 17.00 jalan bareng yuk? ✨
+                </h1>
+                <p class="text-sm text-stone-500 leading-relaxed">
+                    Mumpung belum terbang balik ke Indo tanggal 11 nih. Habis pencet Iya, kamu bebas pilih mau ke mana! 😉
+                </p>
+            </div>
+
+            <!-- Area Tombol -->
+            <div class="pt-2 flex items-center justify-center gap-4 min-h-[68px]">
+                <button
+                    id="yesBtn"
+                    type="button"
+                    onclick="handleYesClick()"
+                    class="bg-rose-500 hover:bg-rose-600 active:bg-rose-700 text-white font-bold px-7 py-3.5 rounded-2xl shadow-lg shadow-rose-200 cursor-pointer text-base z-20"
+                >
+                    Iya, gas! 💖
+                </button>
+
+                <button
+                    id="noBtn"
+                    type="button"
+                    onmouseenter="dodgeNoButton(event)"
+                    ontouchstart="dodgeNoButton(event)"
+                    onclick="dodgeNoButton(event)"
+                    class="bg-stone-100 hover:bg-stone-200 text-stone-600 font-semibold px-6 py-3.5 rounded-2xl border border-stone-200 cursor-pointer text-base z-30"
+                >
+                    Tidak 🙅‍♀️
+                </button>
+            </div>
+
+            <p id="teaseText" class="text-xs font-semibold text-rose-500 min-h-[20px]">
+                Coba aja pencet "Tidak" kalau bisa 😜
+            </p>
+        </div>
+
+        <!-- BAGIAN 2: PILIHAN DESTINASI BEBAS -->
+        <div id="successView" class="hidden space-y-5">
+            <div class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-600 text-xs font-bold px-3.5 py-1.5 rounded-full border border-emerald-200">
+                <span>🎉</span>
+                <span>Deal Besok Jam 17.00!</span>
+            </div>
+
+            <div class="space-y-1">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-stone-800">
+                    Yeay! Sekarang Bebas Pilih Tempat 🥳
+                </h2>
+                <p class="text-xs sm:text-sm text-stone-500">
+                    Klik salah satu tempat yang paling kamu mau buat besok sore:
+                </p>
+            </div>
+
+            <!-- Daftar Pilihan Tempat -->
+            <div class="space-y-2.5 text-left">
+                <button
+                    type="button"
+                    onclick="selectPlace(this, 'Khan Shatyr')"
+                    class="place-card w-full p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 transition flex items-center justify-between cursor-pointer"
+                >
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🎪</span>
+                        <div>
+                            <p class="font-bold text-stone-800 text-sm">Khan Shatyr</p>
+                            <p class="text-xs text-stone-500">Mini-golf, jalan santai & ngopi hangat</p>
+                        </div>
+                    </div>
+                    <span class="check-icon text-rose-600 font-extrabold text-base">✓</span>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="selectPlace(this, 'Keruen')"
+                    class="place-card w-full p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-rose-300 transition flex items-center justify-between cursor-pointer"
+                >
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🛍️</span>
+                        <div>
+                            <p class="font-bold text-stone-800 text-sm">Keruen (Dostyq St)</p>
+                            <p class="text-xs text-stone-500">Jalan santai, makan malam & bioskop</p>
+                        </div>
+                    </div>
+                    <span class="check-icon text-rose-600 font-extrabold text-base hidden">✓</span>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="selectPlace(this, 'Mega Silk Way')"
+                    class="place-card w-full p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-rose-300 transition flex items-center justify-between cursor-pointer"
+                >
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🎡</span>
+                        <div>
+                            <p class="font-bold text-stone-800 text-sm">Mega Silk Way</p>
+                            <p class="text-xs text-stone-500">Wahana seru, makan & ngopi santai</p>
+                        </div>
+                    </div>
+                    <span class="check-icon text-rose-600 font-extrabold text-base hidden">✓</span>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="selectPlace(this, 'Custom')"
+                    class="place-card w-full p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-rose-300 transition flex items-center justify-between cursor-pointer"
+                >
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">✨</span>
+                        <div>
+                            <p class="font-bold text-stone-800 text-sm">Request Tempat Lain</p>
+                            <p class="text-xs text-stone-500">Ketik sendiri tempat yang kamu mau</p>
+                        </div>
+                    </div>
+                    <span class="check-icon text-rose-600 font-extrabold text-base hidden">✓</span>
+                </button>
+            </div>
+
+            <!-- Input Teks Khusus Jika Pilih Custom -->
+            <div id="customBox" class="hidden">
+                <input
+                    type="text"
+                    id="customInput"
+                    placeholder="Tulis nama kafe / tempat yang kamu pengin..."
+                    class="w-full px-4 py-3 text-sm rounded-xl border-2 border-rose-300 focus:outline-none focus:border-rose-500 bg-white text-stone-800"
+                >
+            </div>
+
+            <!-- Tombol Salin Balasan -->
+            <div class="pt-1 space-y-2">
+                <button
+                    type="button"
+                    onclick="copyChoice()"
+                    class="w-full bg-stone-900 hover:bg-stone-800 active:scale-95 text-white font-bold py-3.5 px-5 rounded-2xl shadow-md transition cursor-pointer text-sm"
+                >
+                    📋 Salin Pilihan & Kirim ke Chat
+                </button>
+                <p id="copyStatus" class="text-xs font-semibold text-emerald-600 min-h-[18px]"></p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        var dodgeCount = 0;
+        var yesScale = 1;
+        var chosenPlace = 'Khan Shatyr';
+
+        var teaseMessages = [
+            "Eits, gak kena! 😜",
+            "Yakin mau pencet itu? 🤔",
+            "Tombolnya lagi licin wlee 🏃‍♂️",
+            "Gak bisa dipencet kan? 😆",
+            "Celine aja setuju lho 👀",
+            "Udah pencet Iya aja biar bebas milih 💖",
+            "Error 404: Jawaban 'Tidak' tidak ditemukan 🚫",
+            "Kapan lagi coba sebelum tanggal 11? ✈️",
+            "Nyerah aja, tombol Iya makin gede tuh 👆"
+        ];
+
+        // Fungsi memindahkan tombol Tidak ke posisi acak di layar
+        function dodgeNoButton(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            var noBtn = document.getElementById('noBtn');
+            var yesBtn = document.getElementById('yesBtn');
+            var teaseText = document.getElementById('teaseText');
+
+            // Pindahkan langsung ke body agar position: fixed selalu akurat terhadap layar penuh
+            if (noBtn.parentElement !== document.body) {
+                document.body.appendChild(noBtn);
+            }
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.zIndex = '50';
+
+            var margin = 20;
+            var btnW = noBtn.offsetWidth || 110;
+            var btnH = noBtn.offsetHeight || 50;
+            var maxX = Math.max(margin, window.innerWidth - btnW - margin);
+            var maxY = Math.max(margin, window.innerHeight - btnH - margin);
+
+            var nextX = Math.floor(Math.random() * (maxX - margin + 1)) + margin;
+            var nextY = Math.floor(Math.random() * (maxY - margin + 1)) + margin;
+
+            noBtn.style.left = nextX + 'px';
+            noBtn.style.top = nextY + 'px';
+
+            dodgeCount++;
+            yesScale = Math.min(1.3, yesScale + 0.04);
+            yesBtn.style.transform = 'scale(' + yesScale + ')';
+            teaseText.textContent = teaseMessages[(dodgeCount - 1) % teaseMessages.length];
+        }
+
+        // Fungsi saat tombol Iya diklik
+        function handleYesClick() {
+            var noBtn = document.getElementById('noBtn');
+            var questionView = document.getElementById('questionView');
+            var successView = document.getElementById('successView');
+
+            if (noBtn) {
+                noBtn.style.display = 'none';
+            }
+            questionView.classList.add('hidden');
+            successView.classList.remove('hidden');
+            launchConfetti();
+        }
+
+        // Fungsi memilih destinasi
+        function selectPlace(element, placeName) {
+            var cards = document.querySelectorAll('.place-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('border-rose-500', 'bg-rose-50');
+                cards[i].classList.add('border-stone-200', 'bg-white');
+                cards[i].querySelector('.check-icon').classList.add('hidden');
+            }
+
+            element.classList.remove('border-stone-200', 'bg-white');
+            element.classList.add('border-rose-500', 'bg-rose-50');
+            element.querySelector('.check-icon').classList.remove('hidden');
+
+            chosenPlace = placeName;
+            var customBox = document.getElementById('customBox');
+            var customInput = document.getElementById('customInput');
+
+            if (placeName === 'Custom') {
+                customBox.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customBox.classList.add('hidden');
+            }
+        }
+
+        // Fungsi menyalin pilihan ke clipboard
+        function copyChoice() {
+            var finalPlace = chosenPlace;
+            if (chosenPlace === 'Custom') {
+                var val = document.getElementById('customInput').value.trim();
+                finalPlace = val ? val : 'tempat yang aku pilih nanti';
+            }
+
+            var textToCopy = 'Iya gas, besok jam 17.00 kita ke ' + finalPlace + ' ya! ✨';
+            var copyStatus = document.getElementById('copyStatus');
+
+            var tempArea = document.createElement('textarea');
+            tempArea.value = textToCopy;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.focus();
+            tempArea.select();
+
+            try {
+                document.execCommand('copy');
+                copyStatus.textContent = 'Tersalin! Tinggal paste ke chat ya: "' + textToCopy + '"';
+            } catch (err) {
+                copyStatus.textContent = 'Kirim pesan ini: "' + textToCopy + '"';
+            }
+
+            document.body.removeChild(tempArea);
+        }
+
+        // Efek konfeti sederhana tanpa library tambahan
+        function launchConfetti() {
+            var canvas = document.getElementById('confettiCanvas');
+            var ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            var colors = ['#f43f5e', '#ec4899', '#fbbf24', '#10b981', '#3b82f6'];
+            var particles = [];
+
+            for (var i = 0; i < 90; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 3 + 2,
+                    vx: Math.random() * 2 - 1,
+                    angle: Math.random() * 360,
+                    spin: Math.random() * 6 - 3
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (var i = 0; i < particles.length; i++) {
+                    var p = particles[i];
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.angle += p.spin;
+
+                    if (p.y > canvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                }
+                requestAnimationFrame(draw);
+            }
+
+            draw();
+        }
+    </script>
+</body>
+</html>
